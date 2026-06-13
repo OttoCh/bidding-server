@@ -13,7 +13,19 @@ defmodule BiddingServer do
     # Start to define some item
     define_item()
     SessionBid.start_link()
-    bombard_bids()
+    SessionBid.start_session()
+    tasks = bombard_bids()
+
+    Enum.each(tasks, fn task -> Task.await(task, 60_000) end)
+
+    # Winner announcement
+    Enum.each(1..@total_items, fn item_id ->
+      # item = Catalog.get_items(item_id)
+      winner = SessionBid.get_highest_bid_for_item(item_id)
+      IO.inspect(winner, label: "Winner for #{item_id}")
+      # IO.puts("Winner for item #{item_id} is #{winner.customer_id} with price of #{winner.bid_price}")
+    end)
+
     IO.puts("Finishing")
   end
 
@@ -38,7 +50,7 @@ defmodule BiddingServer do
         highest_bid != nil and highest_bid.customer_id == user_id -> :ok
         true ->
           current_price = if highest_bid, do: highest_bid.bid_price, else: 100
-          new_bid_price = current_price + Enum.random(5000..50000)
+          new_bid_price = current_price + Enum.random(500..5000)
 
           if new_bid_price <= capital do
             new_bid = %Bid{
@@ -55,16 +67,17 @@ defmodule BiddingServer do
           end
       end
     end)
-
     Process.sleep(100)
-    user_bidding(interested_items, capital, user_id)
+    if SessionBid.session_status() == :open do
+      user_bidding(interested_items, capital, user_id)
+    end
   end
 
   @spec bombard_bids() :: :ok
   def bombard_bids() do
     all_items = Catalog.get_items()
-    Enum.each(1..@total_customer, fn user_id ->
-      spawn(fn ->
+    Enum.map(1..@total_customer, fn user_id ->
+      Task.async(fn ->
         interested_items = Enum.take_random(all_items, 3)
         capital = Enum.random(100..@max_money)
         user_bidding(interested_items, capital, user_id)
