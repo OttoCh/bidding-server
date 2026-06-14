@@ -32,7 +32,7 @@ defmodule BiddingServer do
   @spec define_item() :: Agent.on_start()
   def define_item do
     items = Enum.map(1..@total_items, fn index ->
-      %Item{id: "item_#{index}", name: "Auction Item #{index}", category: Enum.random(Item.categories()), description: "A random item number ##{index}", owner_id: Enum.random(1..3)}
+      %Item{id: index, name: "Auction Item #{index}", category: Enum.random(Item.categories()), description: "A random item number ##{index}", owner_id: Enum.random(1..3)}
     end)
     # dump it all on an Agent
     Catalog.start_link(items)

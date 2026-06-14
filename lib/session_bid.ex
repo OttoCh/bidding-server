@@ -60,7 +60,7 @@ defmodule SessionBid do
       Process.send_after(self(), :close_bidding, @bidding_duration_millis)
       IO.puts("\n==============================================")
       IO.puts("BIDDING START!")
-      IO.puts("\n==============================================")
+      IO.puts("==============================================")
       {:reply, :ok, %{state | status: :open}}
     else
       {:reply, {:error, :bidding_already_open}, state}
@@ -71,7 +71,7 @@ defmodule SessionBid do
   def handle_info(:close_bidding, state) do
     IO.puts("\n==============================================")
     IO.puts("TIME'S UP!")
-    IO.puts("\n==============================================")
+    IO.puts("==============================================")
     {:noreply, %{state | status: :closed}}
   end
 
@@ -93,6 +93,7 @@ defmodule SessionBid do
   end
 
   def get_highest_bid_for_item(item_id) do
+    # IO.puts("Get highest bid for item #{item_id}")
     GenServer.call(__MODULE__, {:get_highest_bid_by_item, item_id})
   end
 
